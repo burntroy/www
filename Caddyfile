@@ -1,0 +1,90 @@
+{
+    email admin@pitchandforkfarms.com
+}
+
+# -------------------------------
+# Main customer site
+# -------------------------------
+pitchandforkfarms.com {
+    encode gzip
+
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    handle_path /media/* {
+        root * /srv/media
+        file_server
+    }
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    @spa {
+        not path /admin/* /api/* /static/* /media/*
+    }
+
+    handle @spa {
+        root * /srv/customer
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}
+
+# -------------------------------
+# Staff app
+# -------------------------------
+staff.pitchandforkfarms.com {
+    encode gzip
+
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    handle_path /media/* {
+        root * /srv/media
+        file_server
+    }
+
+    handle /admin/* {
+        reverse_proxy backend:8000
+    }
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    @spa {
+        not path /admin/* /api/* /static/* /media/*
+    }
+
+    handle @spa {
+        root * /srv/staff
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}
+
+# -------------------------------
+# Finance app (new)
+# -------------------------------
+finance.pitchandforkfarms.com {
+    encode gzip
+
+    handle /api/* {
+        reverse_proxy finance_backend:8000
+    }
+
+    @spa {
+        not path /api/*
+    }
+
+    handle @spa {
+        root * /srv/frontend
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}

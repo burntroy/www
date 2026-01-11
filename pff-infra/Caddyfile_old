@@ -1,0 +1,68 @@
+{
+    email admin@pitchandforkfarms.com
+    debug
+}
+
+pitchandforkfarms.com {
+    encode gzip
+
+    # Static and media (specific, high priority)
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    handle_path /media/* {
+        root * /srv/media
+        file_server
+    }
+
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    # SPA fallback (named matcher for everything NOT matched above)
+    @spa {
+        not path /admin/* /api/* /static/* /media/*
+    }
+    handle @spa {
+        root * /srv/customer
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}
+
+staff.pitchandforkfarms.com {
+    encode gzip
+
+    # Static and media (specific, high priority)
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    handle_path /media/* {
+        root * /srv/media
+        file_server
+    }
+
+    # Proxy admin and API
+    handle /admin/* {
+        reverse_proxy backend:8000
+    }
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    # SPA fallback (named matcher for everything NOT matched above)
+    @spa {
+        not path /admin/* /api/* /static/* /media/*
+    }
+    handle @spa {
+        root * /srv/staff
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}

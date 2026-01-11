@@ -1,0 +1,42 @@
+services:
+  backend:
+    image: ${REGISTRY}/pff-backend:${BACKEND_TAG:-latest}
+    container_name: pff_backend
+    env_file: ./.env
+    volumes:
+      - pff_static:/app/apps/backend/staticfiles
+      - pff_media:/app/apps/backend/media
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    expose:
+      - "8000" # only accessible internally
+
+  caddy:
+    image: ${REGISTRY}/pff-frontend:${CADDY_TAG:-latest}
+    container_name: pff_caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file: ./.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - pff_static:/srv/static:ro
+      - pff_media:/srv/media:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: pff_postgres
+    env_file: ./.env
+    volumes:
+      - pff_pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pff_pg_data:
+  pff_static:
+  pff_media:
